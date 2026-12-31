@@ -1,0 +1,9 @@
+{
+  "name": "WebCruise 試作",
+  "short_name": "WC試作",
+  "display": "standalone",
+  "start_url": "./",
+  "scope": "./",
+  "background_color": "#0f1216",
+  "theme_color": "#0f1216"
+}

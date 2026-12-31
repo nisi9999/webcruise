@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f1216">
+<title>WebCruise 試作</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0f1216; color: #e8ecf1; font: 17px/1.6 -apple-system, sans-serif;
+    padding: calc(20px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom)); }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 28px 0 8px; }
+  p { margin: 0 0 12px; color: #a9b4c0; font-size: 15px; }
+  label { display: block; margin: 20px 0 6px; }
+  input { width: 100%; min-height: 48px; padding: 0 12px; font-size: 16px; color: inherit;
+    background: #1a2028; border: 1px solid #46515e; border-radius: 10px; }
+  .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px;
+    margin-top: 10px; padding: 8px 12px; border: 1px solid #46515e; border-radius: 10px;
+    background: #1a2028; color: #e8ecf1; font: inherit; text-decoration: none; }
+  .main { background: #5cc8a8; border-color: #5cc8a8; color: #0b1a15; font-weight: 600; }
+  .panel { margin-top: 20px; padding: 14px; border: 1px solid #5cc8a8; border-radius: 12px; }
+  .panel p { color: inherit; margin: 0; }
+  .warn { color: #ffc56b; }
+  ul { list-style: none; margin: 0; padding: 0; font-size: 15px; }
+  li { padding: 9px 0; border-top: 1px solid #2a323c; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<h1>WebCruise 試作</h1>
+<p>サイトを開いて戻り、ログイン状態を記録します。入力内容はこの端末の中だけに保存します。</p>
+<p id="mode"></p>
+<p id="error" class="warn" role="alert"></p>
+
+<label for="url">試すサイトのURL</label>
+<input id="url" type="url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="https://">
+
+<div id="links" hidden>
+  <a id="blank" class="btn main" target="_blank" rel="noopener noreferrer">新しい画面で開く</a>
+  <a id="same" class="btn" rel="noopener noreferrer">同じ画面で開く</a>
+</div>
+
+<section id="ask" class="panel" hidden>
+  <p id="question"></p>
+  <button class="btn" data-result="ログイン済み">ログイン済みだった</button>
+  <button class="btn" data-result="ログアウトしていた">ログアウトしていた</button>
+</section>
+
+<h2>記録</h2>
+<ul id="log"></ul>
+
+<script>
+const KEY = "webcruise-spike:data";
+const $ = id => document.getElementById(id);
+const standalone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+let data = load();
+
+function load() {
+  try { return Object.assign({ url: "", pending: null, log: [] }, JSON.parse(localStorage.getItem(KEY))); }
+  catch { return { url: "", pending: null, log: [] }; }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); $("error").textContent = ""; }
+  catch { $("error").textContent = "保存できませんでした"; }
+}
+function validUrl(text) {
+  try { const u = new URL(text.trim()); return /^https?:$/.test(u.protocol) ? u.href : null; }
+  catch { return null; }
+}
+function render() {
+  $("mode").textContent = standalone ? "ホーム画面から起動しています。" : "ホーム画面に追加し、そのアイコンから開いて試してください。";
+  $("mode").className = standalone ? "" : "warn";
+  if (document.activeElement !== $("url")) $("url").value = data.url;
+  const href = validUrl(data.url);
+  $("links").hidden = !href;
+  for (const id of ["blank", "same"]) href ? $(id).href = href : $(id).removeAttribute("href");
+  $("ask").hidden = !data.pending;
+  if (data.pending) $("question").textContent = `「${data.pending.way}」で開いたとき、ログイン状態はどうでしたか？`;
+  $("log").replaceChildren(...(data.log.length ? data.log : [null]).map(r => {
+    const li = document.createElement("li");
+    li.textContent = r ? `${new Date(r.at).toLocaleString("ja-JP")}　${r.way}：${r.result}（${r.standalone ? "ホーム画面" : "ブラウザ"}）` : "まだありません";
+    return li;
+  }));
+}
+function refresh() { data = load(); render(); }
+
+$("url").addEventListener("input", e => { data.url = e.target.value; save(); render(); });
+for (const [id, way] of [["blank", "新しい画面"], ["same", "同じ画面"]])
+  $(id).addEventListener("click", () => {
+    data.pending = { way, at: new Date().toISOString() };
+    save(); render();
+  });
+for (const b of document.querySelectorAll("[data-result]"))
+  b.addEventListener("click", () => {
+    data.log.unshift({ ...data.pending, result: b.dataset.result, standalone });
+    data.pending = null;
+    save(); render();
+  });
+addEventListener("pageshow", refresh);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+render();
+</script>
+</body>
+</html>
