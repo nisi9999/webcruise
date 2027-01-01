@@ -1,5 +1,5 @@
 const PREFIX = "webcruise-";
-const CACHE = PREFIX + "9001ad652357";
+const CACHE = PREFIX + "50b21cc812a4";
 const FILES = ["assets/index-Bl9otRE_.js","assets/index-ChBFn0RB.css","icons/180.png","icons/192.png","icons/512.png","./","manifest.json"];
 
 self.addEventListener("install", (event) => {
