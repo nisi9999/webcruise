@@ -1,9 +1,14 @@
 {
-  "name": "WebCruise 試作",
-  "short_name": "WC試作",
-  "display": "standalone",
+  "name": "WebCruise",
+  "short_name": "WebCruise",
+  "lang": "ja",
   "start_url": "./",
   "scope": "./",
+  "display": "standalone",
   "background_color": "#0f1216",
-  "theme_color": "#0f1216"
+  "theme_color": "#0f1216",
+  "icons": [
+    { "src": "icons/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/512.png", "sizes": "512x512", "type": "image/png" }
+  ]
 }
