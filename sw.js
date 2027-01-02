@@ -1,6 +1,6 @@
 const PREFIX = "webcruise-";
-const CACHE = PREFIX + "6fed40bd0eb2";
-const FILES = ["assets/index-CBAISyfP.css","assets/index-CuWv3hyE.js","icons/180-fe735c2a.png","icons/192-94fd5342.png","icons/512-41d895cd.png","./","manifest.json"];
+const CACHE = PREFIX + "fe42e34953c3";
+const FILES = ["assets/index-CBAISyfP.css","assets/index-Dd4kHlgb.js","icons/180-fe735c2a.png","icons/192-94fd5342.png","icons/512-41d895cd.png","./","manifest.json"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
